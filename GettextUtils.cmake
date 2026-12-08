@@ -263,6 +263,23 @@ function(update_pot_from_src_to_dst)
         endif()
     endforeach()
     unset(SRC_FILE)
+    #
+    # Remove orphaned .pot files in ${IN_DST_DIR} that no longer have a
+    # corresponding .pot file in ${IN_SRC_DIR}.
+    #
+    message("")
+    message("Removed the following orphaned .pot files:")
+    message("")
+    file(GLOB_RECURSE DST_FILES "${UPFSTD_IN_DST_DIR}/*.pot")
+    foreach(DST_FILE ${DST_FILES})
+        string(REPLACE "${UPFSTD_IN_DST_DIR}/" "" DST_FILE_RELATIVE "${DST_FILE}")
+        set(SRC_FILE "${UPFSTD_IN_SRC_DIR}/${DST_FILE_RELATIVE}")
+        if (NOT EXISTS "${SRC_FILE}")
+            message("  ${DST_FILE}")
+            file(REMOVE "${DST_FILE}")
+        endif()
+    endforeach()
+    unset(DST_FILE)
 endfunction()
 
 
@@ -378,6 +395,24 @@ function(update_po_from_pot_in_locale)
         endif()
     endforeach()
     unset(POT_FILE)
+    #
+    # Remove orphaned .po files in ${IN_LOCALE_PO_DIR} that no longer have a
+    # corresponding .pot file in ${IN_LOCALE_POT_DIR}.
+    #
+    message("")
+    message("Removed the following orphaned .po files:")
+    message("")
+    file(GLOB_RECURSE PO_FILES "${UPFP_IN_LOCALE_PO_DIR}/*.po")
+    foreach(PO_FILE ${PO_FILES})
+        string(REPLACE "${UPFP_IN_LOCALE_PO_DIR}/" "" PO_FILE_RELATIVE "${PO_FILE}")
+        string(REGEX REPLACE "\\.po$" ".pot" POT_FILE_RELATIVE "${PO_FILE_RELATIVE}")
+        set(POT_FILE "${UPFP_IN_LOCALE_POT_DIR}/${POT_FILE_RELATIVE}")
+        if (NOT EXISTS "${POT_FILE}")
+            message("  ${PO_FILE}")
+            file(REMOVE "${PO_FILE}")
+        endif()
+    endforeach()
+    unset(PO_FILE)
 endfunction()
 
 
